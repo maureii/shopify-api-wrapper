@@ -142,7 +142,6 @@ const getStagedUploadPath = ({ parameters }) => {
   return key;
 };
 
-// **Updated:** Directly appends the incoming Blob/File to FormData.
 const uploadJsonlFile = async (fileBlob, target) => {
   const stagedUploadPath = getStagedUploadPath(target);
   const formData = new FormData();
