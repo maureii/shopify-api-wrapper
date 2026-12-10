@@ -1,55 +1,53 @@
-import { URLSearchParams } from 'node:url';
 import { existsSync } from 'node:fs';
 
 if (existsSync('.env')) {
   process.loadEnvFile('.env');
 }
 
-const rawShop = process.env.SHOPIFY_SHOP || process.env.SHOPIFY_STORE_URL;
-const SHOP = rawShop?.replace(/^https?:\/\//, '').replace(/\.myshopify\.com\/?$/, '');
-const CLIENT_ID = process.env.SHOPIFY_CLIENT_ID;
-const CLIENT_SECRET = process.env.SHOPIFY_CLIENT_SECRET;
-
-if (!SHOP || !CLIENT_ID || !CLIENT_SECRET) {
-  throw new Error(
-    'Set SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, and SHOPIFY_CLIENT_SECRET in your .env'
-  );
-}
-
-let token = null;
+let cachedToken = null;
 let tokenExpiresAt = 0;
 
-export const getToken = async () => {
-  if (token && Date.now() < tokenExpiresAt - 60_000) {
-    return token;
+export async function getAccessToken() {
+  const shop = process.env.SHOPIFY_SHOP;
+  const clientId = process.env.SHOPIFY_CLIENT_ID;
+  const clientSecret = process.env.SHOPIFY_CLIENT_SECRET;
+
+  if (!shop || !clientId || !clientSecret) {
+    throw new Error('Missing SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, or SHOPIFY_CLIENT_SECRET.');
   }
 
-  const response = await fetch(
-    `https://${SHOP}.myshopify.com/admin/oauth/access_token`,
-    {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded',},
-      body: new URLSearchParams({
-        grant_type: 'client_credentials',
-        client_id: CLIENT_ID,
-        client_secret: CLIENT_SECRET,
-      }),
+  if (cachedToken && Date.now() < tokenExpiresAt - 60_000) {
+    return cachedToken;
+  }
+
+  try {
+    const response = await fetch(
+      `https://${shop}.myshopify.com/admin/oauth/access_token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'client_credentials',
+          client_id: clientId,
+          client_secret: clientSecret,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Token request failed with status ${response.status}`);
     }
-  );
 
-  if (!response.ok) {
-  const error = await response.text();
+    const { access_token, expires_in } = await response.json();
+    if (!access_token) {
+      throw new Error('Missing access_token in Shopify response.');
+    }
 
-  console.error('HTTP Status:', response.status);
-  console.error('Shopify Response:', error);
+    cachedToken = access_token;
+    tokenExpiresAt = Date.now() + expires_in * 1000;
 
-  throw new Error('Token request failed');
+    return cachedToken;
+  } catch (error) {
+    throw new Error(`Shopify token fetch failed: ${error.message}`, { cause: error });
+  }
 }
-
-  const { access_token, expires_in } = await response.json();
-  token = access_token;
-  tokenExpiresAt = Date.now() + expires_in * 1000;
-
-  return token;
-};
-
