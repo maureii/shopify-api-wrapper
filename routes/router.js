@@ -1,8 +1,13 @@
-import runBulkMutation from "../service/bulk-mutation.js";
 import runBulkQuery from "../service/bulk-query.js";
+import runBulkMutation from "../service/bulk-mutation.js";
 import { PRODUCT_SET_MUTATION } from "../service/product-set.js";
 
+
 export default async function routes(fastify) {
+    fastify.addContentTypeParser("text/jsonl", { parseAs: "string" }, (request, body, done) => {
+    done(null, body);
+  });
+  
   fastify.get("/", async () => {
     return { status: "ok" };
   });
@@ -26,5 +31,6 @@ export default async function routes(fastify) {
     const result = await runBulkMutation(fileBlob, PRODUCT_SET_MUTATION);
 
     return { success: true, bulkOperation: result };
+
   });
 }
