@@ -1,4 +1,4 @@
-import { performOperation } from "../shopify-client.js";
+import { performOperation } from "../clients/shopify-client.js";
 import { GET_PRODUCTS_QUERY } from "./product-fetch.js";
 
 const POLLING_INTERVAL_MS = 3000;

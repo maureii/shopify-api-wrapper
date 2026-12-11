@@ -1,4 +1,4 @@
-import { performOperation } from "../shopify-client.js";
+import { performOperation } from "../clients/shopify-client.js";
 
 const POLLING_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 300;

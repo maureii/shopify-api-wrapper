@@ -1,6 +1,6 @@
-import runBulkMutation from "../bulk-operation/bulk-mutation";
-import runBulkQuery from "../bulk-operation/bulk-query";
-import { PRODUCT_SET_MUTATION } from "../bulk-operation/product-set";
+import runBulkMutation from "../service/bulk-mutation.js";
+import runBulkQuery from "../service/bulk-query.js";
+import { PRODUCT_SET_MUTATION } from "../service/product-set.js";
 
 export default async function routes(fastify) {
   fastify.get("/", async () => {
