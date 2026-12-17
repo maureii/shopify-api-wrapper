@@ -1,0 +1,6 @@
+{
+	"type" : "module",
+	"dependencies": {
+		"@shopify/admin-api-client": "^2.0.1"
+	}
+}
