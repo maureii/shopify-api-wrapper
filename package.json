@@ -1,6 +1,9 @@
 {
-	"type" : "module",
+	"type": "module",
 	"dependencies": {
 		"@shopify/admin-api-client": "^2.0.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11"
 	}
 }
